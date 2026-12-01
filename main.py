@@ -9,7 +9,7 @@ db.initialize_database()
 
 next_ticket_id = 1
 
-@app.post("/tickets")
+@app.post("/create_ticket")
 async def create_ticket(ticket: MaintenanceTicket):
     try:
         global next_ticket_id
@@ -27,7 +27,7 @@ async def create_ticket(ticket: MaintenanceTicket):
         print(f"Error creating ticket: {e}")
         return None
 
-@app.get("/tickets")
+@app.get("/get_all_tickets")
 async def get_all_tickets():
     try:
         return db.get_all_tickets()
@@ -35,7 +35,7 @@ async def get_all_tickets():
         print(f"Error fetching tickets: {e}")
         return None
 
-@app.get("/tickets/{ticket_id}")
+@app.get("/get_ticket/{ticket_id}")
 async def get_ticket(ticket_id: int):
     try:
         return db.get_ticket_by_id(ticket_id)
@@ -43,7 +43,7 @@ async def get_ticket(ticket_id: int):
         print(f"Error fetching ticket: {e}")
         return None
 
-@app.put("/tickets/{ticket_id}")
+@app.put("/update_ticket/{ticket_id}")
 async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
     try:
         return db.update_ticket(ticket_id, updated_ticket)
@@ -54,7 +54,7 @@ async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
         print(f"Error updating ticket: {e}")
         return None
 
-@app.delete("/tickets/{ticket_id}")
+@app.delete("/delete_ticket/{ticket_id}")
 async def delete_ticket(ticket_id: int):
     try:
         return db.delete_ticket(ticket_id)
@@ -65,7 +65,7 @@ async def delete_ticket(ticket_id: int):
         print(f"Error deleting ticket: {e}")
         return False
 
-@app.get("/")
+@app.get("/read_root")
 async def read_root():
     try:
         return {"Hello": "World"}
@@ -73,7 +73,7 @@ async def read_root():
         return {"error": str(e)}
     
 
-@app.get("/health")
+@app.get("/health_check")
 async def health_check():
     try:
         # Perform health check logic here (e.g., database connection, external service check)
