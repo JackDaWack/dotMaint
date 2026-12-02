@@ -22,6 +22,7 @@ async def create_ticket(ticket: MaintenanceTicket):
             )
         next_ticket_id += 1
         db.insert_ticket(new_ticket)
+        print(f"Ticket created: {new_ticket.ticket_id}")
         return new_ticket
     except Exception as e:
         print(f"Error creating ticket: {e}")
@@ -30,6 +31,7 @@ async def create_ticket(ticket: MaintenanceTicket):
 @app.get("/get_all_tickets")
 async def get_all_tickets():
     try:
+        print("Fetching all tickets")
         return db.get_all_tickets()
     except Exception as e:
         print(f"Error fetching tickets: {e}")
@@ -38,7 +40,9 @@ async def get_all_tickets():
 @app.get("/get_ticket/{ticket_id}")
 async def get_ticket(ticket_id: int):
     try:
-        return db.get_ticket_by_id(ticket_id)
+        ticket = db.get_ticket_by_id(ticket_id)
+        print(f"Fetching ticket: {ticket_id}\n{ticket.get_ticket_info()}")
+        return ticket
     except Exception as e:
         print(f"Error fetching ticket: {e}")
         return None
@@ -46,10 +50,8 @@ async def get_ticket(ticket_id: int):
 @app.put("/update_ticket/{ticket_id}")
 async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
     try:
+        print(f"Updating ticket: {ticket_id}\n{updated_ticket.get_ticket_info()}")
         return db.update_ticket(ticket_id, updated_ticket)
-    except Exception as e:
-        print(f"Error updating ticket: {e}")
-        return None
     except Exception as e:
         print(f"Error updating ticket: {e}")
         return None
@@ -57,17 +59,16 @@ async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
 @app.delete("/delete_ticket/{ticket_id}")
 async def delete_ticket(ticket_id: int):
     try:
+        print(f"Deleting ticket: {ticket_id}")
         return db.delete_ticket(ticket_id)
     except Exception as e:
         print(f"Error deleting ticket: {e}")
         return False
-    except Exception as e:
-        print(f"Error deleting ticket: {e}")
-        return False
 
-@app.get("/read_root")
+@app.get("/")
 async def read_root():
     try:
+        print("Reached root endpoint")
         return {"Hello": "World"}
     except Exception as e:
         return {"error": str(e)}
