@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from models import MaintenanceTicket, Priority, Status
 import sqlite3
 import database as db
@@ -26,7 +26,7 @@ async def create_ticket(ticket: MaintenanceTicket):
         return new_ticket
     except Exception as e:
         print(f"Error creating ticket: {e}")
-        return None
+        raise HTTPException(status_code=500, detail="Error creating ticket")
 
 @app.get("/get_all_tickets")
 async def get_all_tickets():
@@ -35,7 +35,7 @@ async def get_all_tickets():
         return db.get_all_tickets()
     except Exception as e:
         print(f"Error fetching tickets: {e}")
-        return None
+        raise HTTPException(status_code=500, detail="Error fetching tickets")
 
 @app.get("/get_ticket/{ticket_id}")
 async def get_ticket(ticket_id: int):
@@ -45,7 +45,9 @@ async def get_ticket(ticket_id: int):
         return ticket
     except Exception as e:
         print(f"Error fetching ticket: {e}")
-        return None
+        raise HTTPException(status_code=404, detail=f"Ticket with ID {ticket_id} not found")
+        
+        
 
 @app.put("/update_ticket/{ticket_id}")
 async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
@@ -54,7 +56,7 @@ async def update_ticket(ticket_id: int, updated_ticket: MaintenanceTicket):
         return db.update_ticket(ticket_id, updated_ticket)
     except Exception as e:
         print(f"Error updating ticket: {e}")
-        return None
+        raise HTTPException(status_code=404, detail=f"Ticket with ID {ticket_id} not found")
 
 @app.delete("/delete_ticket/{ticket_id}")
 async def delete_ticket(ticket_id: int):
@@ -63,7 +65,7 @@ async def delete_ticket(ticket_id: int):
         return db.delete_ticket(ticket_id)
     except Exception as e:
         print(f"Error deleting ticket: {e}")
-        return False
+        raise HTTPException(status_code=404, detail=f"Ticket with ID {ticket_id} not found")
 
 @app.get("/")
 async def read_root():
