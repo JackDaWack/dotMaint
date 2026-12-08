@@ -1,66 +1,78 @@
-import sqlite3
 import models
 import sqlalchemy
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 import psycopg2
 
 # Initialize the database engine
-engine = sqlalchemy.create_engine()
+engine = sqlalchemy.create_engine('postgresql+psycopg2://@db:5432/dotmaint')
+
+class Base(DeclarativeBase):
+    pass
+
+class Ticket(Base):
+    __tablename__ = 'tickets'
+    ticket_id: Mapped[int] = mapped_column(primary_key=True)
+    description: Mapped[str]
+    issue: Mapped[str]
+    priority: Mapped[str]
+    status: Mapped[str]
 
 def initialize_database():
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS tickets
-                 (ticket_id INTEGER PRIMARY KEY, 
-                 description TEXT, 
-                 issue TEXT, 
-                 priority TEXT, 
-                 status TEXT)''')
-    conn.commit()
-    conn.close()
+    Base.metadata.create_all(engine)
 
 def insert_ticket(ticket: models.MaintenanceTicket):
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('''INSERT INTO tickets (ticket_id, description, issue, priority, status) 
-                 VALUES (?, ?, ?, ?, ?)''', 
-                 (ticket.ticket_id, ticket.description, ticket.issue, ticket.priority, ticket.status))
-    conn.commit()
-    conn.close()
+    with Session(engine) as session:
+        new_ticket = Ticket(
+            description=ticket.description,
+            issue=ticket.issue,
+            priority=ticket.priority,
+            status=ticket.status
+        )
+        session.add(new_ticket)
+        session.commit()
+        return new_ticket.ticket_id  # Return the ID of the newly created ticket
 
 def get_ticket_by_id(ticket_id: int):
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('SELECT * FROM tickets WHERE ticket_id=?', (ticket_id,))
-    row = c.fetchone()
-    conn.close()
-    if row:
-        return models.MaintenanceTicket(ticket_id=row[0], description=row[1], issue=row[2], priority=row[3], status=row[4])
+    with Session(engine) as session:
+        ticket = session.get(Ticket, ticket_id)
+        if ticket:
+            return models.MaintenanceTicket(
+                ticket_id=ticket.ticket_id,
+                description=ticket.description,
+                issue=ticket.issue,
+                priority=ticket.priority,
+                status=ticket.status
+            )
     return None
 
 def get_all_tickets():
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('SELECT * FROM tickets')
-    rows = c.fetchall()
-    conn.close()
-    tickets = []
-    for row in rows:
-        tickets.append(models.MaintenanceTicket(ticket_id=row[0], description=row[1], issue=row[2], priority=row[3], status=row[4]))
-    return tickets
+    with Session(engine) as session:
+        tickets = session.query(Ticket).all()
+        return [
+            models.MaintenanceTicket(
+                ticket_id=ticket.ticket_id,
+                description=ticket.description,
+                issue=ticket.issue,
+                priority=ticket.priority,
+                status=ticket.status
+            )
+            for ticket in tickets
+        ]
 
 def update_ticket(ticket_id: int, updated_ticket: models.MaintenanceTicket):
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('''UPDATE tickets 
-                 SET description=?, issue=?, priority=?, status=? 
-                 WHERE ticket_id=?''', 
-                 (updated_ticket.description, updated_ticket.issue, updated_ticket.priority, updated_ticket.status, ticket_id))
-    conn.commit()
-    conn.close()
+    with Session(engine) as session:
+        ticket = session.get(Ticket, ticket_id)
+        if ticket:
+            ticket.description = updated_ticket.description
+            ticket.issue = updated_ticket.issue
+            ticket.priority = updated_ticket.priority
+            ticket.status = updated_ticket.status
+            session.commit()
 
 def delete_ticket(ticket_id: int):
-    conn = sqlite3.connect('example.db')
-    c = conn.cursor()
-    c.execute('DELETE FROM tickets WHERE ticket_id=?', (ticket_id,))
-    conn.commit()
-    conn.close()
+    with Session(engine) as session:
+        ticket = session.get(Ticket, ticket_id)
+        if ticket:
+            session.delete(ticket)
+            session.commit()
+    
