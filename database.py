@@ -1,5 +1,10 @@
 import sqlite3
 import models
+import sqlalchemy
+import psycopg2
+
+# Initialize the database engine
+engine = sqlalchemy.create_engine()
 
 def initialize_database():
     conn = sqlite3.connect('example.db')
