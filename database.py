@@ -1,10 +1,22 @@
 import models
 import sqlalchemy
+import os
+from sqlalchemy_utils import database_exists, create_database
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
-import psycopg2
 
 # Initialize the database engine
-engine = sqlalchemy.create_engine('postgresql+psycopg2://@db:5432/dotmaint')
+engine = sqlalchemy.create_engine(
+    os.getenv(
+        "DATABASE_URL",
+        "postgresql+psycopg2://postgres@localhost:5432/dotmaint",
+    )
+)
+
+if not database_exists(engine.url):
+    create_database(engine.url)
+    print("Database created.")
+else:
+    print("Database already exists.")
 
 class Base(DeclarativeBase):
     pass
